@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدار، فروشگاه قطعات الکترونیک</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--board:#10275a;--copper:#e2974a;--paper:#edf1f7;--ink:#111a30;--led:#ff4f5e}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--paper);color:var(--ink);line-height:1.9}
+h1,h2{font-family:Lalezar,Tahoma,sans-serif;font-weight:400;line-height:1.4}
+h1{font-size:clamp(2.4rem,7vw,5rem)} h2{font-size:clamp(2rem,4.5vw,3rem)}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;border-radius:8px;border:2px solid var(--board);padding:.35rem .9rem;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+.go,button[aria-pressed=true]{background:var(--board);color:#fff}
+:focus-visible{outline:3px solid var(--led);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;padding:.6rem 5vw;background:var(--board);color:#fff}
+nav b{font:2rem Lalezar;margin-inline-end:auto}
+.story{height:700vh;background:#061027;color:#fff}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage canvas{width:100%;height:100%;display:block}
+.cap{position:absolute;top:80px;right:5vw;left:5vw;max-width:34rem;pointer-events:none;text-shadow:0 2px 12px #000}
+.cap h1{font-size:clamp(2.2rem,6vw,4.5rem)}
+.bar{position:absolute;left:18px;top:25%;width:5px;height:50%;background:#fff3}
+.bar i{display:block;width:100%;height:0;background:var(--copper)}
+#tip{position:absolute;display:none;background:#fff;color:var(--ink);padding:.3rem .8rem;border-radius:8px;max-width:230px;pointer-events:none}
+#chips{position:absolute;bottom:52px;inset-inline:40px;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.skip{position:absolute;bottom:12px;right:5vw;text-decoration:underline}
+section{padding:4.5rem 5vw}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem}
+.item{background:#fff;border-radius:14px;padding:1rem;border-bottom:5px solid var(--copper)}
+.item svg{width:100%;height:110px;background:var(--paper);border-radius:8px}
+#res{background:#fff}
+#res svg{width:min(100%,520px);display:block}
+#value{font:2.4rem Lalezar}
+dialog{margin:0 auto 0 0;height:100%;max-height:100%;width:min(92vw,380px);border:0;padding:1.5rem}
+dialog::backdrop{background:#0008}
+footer{background:var(--board);color:#fff;padding:2rem 5vw}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><b>مدار</b><a href="#kit">چی می‌سازید؟</a><a href="#res">رنگ مقاومت</a><a href="#shop">فروشگاه</a><button id="open">سبد <span id="count">۰</span></button></nav>
+
+<header class="story" id="story"><div class="stage">
+<canvas id="scene" aria-label="انیمیشن ساخت و روشن شدن مدار"></canvas>
+<div class="cap" aria-live="polite"><h1 id="st"></h1><p id="sp"></p></div>
+<div class="bar"><i id="prog"></i></div><div id="tip"></div>
+<div id="chips"></div><a class="skip" href="#shop">رد شدن و رفتن به فروشگاه</a></div></header>
+<section id="kit"><h2>امشب چی می‌سازید؟</h2><p>پروژه و تعداد را بگویید؛ فهرست قطعات با ما.</p>
+<div class="row" id="projects"></div>
+<div class="row"><label>تعداد <input type="number" id="qty" min="1" max="50" value="1" style="width:6rem"></label></div>
+<p id="list"></p><button id="see">دیدن مدار این پروژه</button> <button class="go" id="addKit">افزودن همه به سبد</button></section>
+
+<section id="res"><h2>مقاومت شما چه رنگی است؟</h2><p>سه نوار اول را انتخاب کنید تا مقدارش را ببینید.</p>
+<svg viewBox="0 0 520 120" aria-hidden="true"><path d="M0 60H520" stroke="#9aa3b5" stroke-width="7"/><rect x="110" y="20" width="300" height="80" rx="35" fill="#dcbf8f"/><rect class="band" x="160" y="20" width="24" height="80"/><rect class="band" x="215" y="20" width="24" height="80"/><rect class="band" x="270" y="20" width="24" height="80"/><rect x="355" y="20" width="18" height="80" fill="#caa43c"/></svg>
+<div class="row" id="bands"></div><p id="value" aria-live="polite"></p><button class="go" id="addRes">افزودن بسته‌ی ۲۰تایی به سبد</button></section>
+
+<section id="shop"><h2>فروشگاه</h2><div class="row" id="filters"></div><div class="grid" id="products"></div>
+<p>این صفحه نمونه است؛ نام فروشگاه، قیمت‌ها و محصولات واقعی نیستند.</p></section>
+
+<footer>مدار، قطعات الکترونیک. <a href="#story">برگشت به داستان تراشه</a></footer>
+
+<dialog id="cart" aria-label="سبد خرید"><h2>سبد خرید</h2><div id="lines"></div><p id="total"></p><button id="close">ادامه‌ی خرید</button></dialog>
+
+<script>
+const $=s=>document.querySelector(s),fa=n=>n.toLocaleString('fa-IR');
+const P=[
+['برد آردوینو Uno','برد',690000,'board'],['ماژول ESP32','برد',520000,'board'],
+['سنسور دما DHT22','سنسور',210000,'sensor'],['سنسور فاصله HC-SR04','سنسور',95000,'sensor'],['سنسور رطوبت خاک','سنسور',60000,'sensor'],
+['بسته LED ده‌تایی','پایه',25000,'led'],['خازن ۱۰۰ میکروفاراد (۱۰ عدد)','پایه',30000,'cap'],['بردبورد ۸۳۰ نقطه','پایه',120000,'board'],['سیم جامپر ۴۰تایی','پایه',70000,'wire']];
+const K={'چراغ چشمک‌زن':[0,5,7,8],'ایستگاه هواشناسی':[1,2,7,8],'ربات مانع‌یاب':[0,3,7,8],'آبیاری خودکار':[1,4,7,8]};
+const art={board:'<rect x="20" y="10" width="80" height="50" rx="4" fill="#1b4f9c"/><rect x="45" y="22" width="30" height="26" fill="#222b40"/><path d="M25 15H95M25 55H95" stroke="#e2974a" stroke-width="4" stroke-dasharray="4 4"/>',
+sensor:'<rect x="30" y="10" width="60" height="40" fill="#10275a"/><circle cx="46" cy="30" r="11" fill="#cfd6e4"/><circle cx="74" cy="30" r="11" fill="#cfd6e4"/><path d="M45 50V66M60 50V66M75 50V66" stroke="#e2974a" stroke-width="3"/>',
+led:'<path d="M45 45V28a15 15 0 0130 0V45Z" fill="#ff4f5e"/><path d="M52 45V65M68 45V60" stroke="#888" stroke-width="3"/>',
+cap:'<rect x="44" y="8" width="32" height="42" rx="5" fill="#222b40"/><rect x="66" y="8" width="7" height="42" fill="#cfd6e4"/><path d="M52 50V66M68 50V62" stroke="#888" stroke-width="3"/>',
+wire:'<g fill="none" stroke-width="5"><path d="M15 20C50 70 70 0 105 45" stroke="#ff4f5e"/><path d="M15 40C50 0 70 70 105 25" stroke="#e2974a"/><path d="M15 55C45 30 80 40 105 60" stroke="#1b4f9c"/></g>'};
+
+/* سبد */
+let cart={};try{cart=JSON.parse(localStorage.getItem('madar'))||{}}catch(e){}
+function draw(){let sum=0,n=0,h='';for(const[k,v]of Object.entries(cart)){sum+=v.p*v.q;n+=v.q;h+=`<div class="row"><span style="flex:1">${k}</span><button data-k="${k}" data-d="-1" aria-label="کم کردن">−</button>${fa(v.q)}<button data-k="${k}" data-d="1" aria-label="زیاد کردن">+</button></div>`}
+$('#lines').innerHTML=h||'<p>سبد خالی است. از فروشگاه قطعه اضافه کنید.</p>';$('#total').textContent='جمع: '+fa(sum)+' تومان';$('#count').textContent=fa(n);try{localStorage.setItem('madar',JSON.stringify(cart))}catch(e){}}
+function add(name,p,q=1){cart[name]??={p,q:0};cart[name].q+=q;if(cart[name].q<1)delete cart[name];draw()}
+$('#lines').onclick=e=>{const b=e.target.dataset;if(b.k)add(b.k,cart[b.k].p,+b.d)};
+$('#open').onclick=()=>$('#cart').showModal();$('#close').onclick=()=>$('#cart').close();
+
+/* فروشگاه */
+function shop(c){$('#products').innerHTML=P.map((x,i)=>c!=='همه'&&x[1]!==c?'':`<article class="item"><svg viewBox="0 0 120 70">${art[x[3]]}</svg><h3>${x[0]}</h3><p>${fa(x[2])} تومان</p><button data-i="${i}">افزودن به سبد</button></article>`).join('');
+$('#filters').innerHTML=['همه','برد','سنسور','پایه'].map(f=>`<button aria-pressed="${f===c}" data-f="${f}">${f}</button>`).join('')}
+$('#filters').onclick=e=>e.target.dataset.f&&shop(e.target.dataset.f);
+$('#products').onclick=e=>{const i=e.target.dataset.i;if(i){add(P[i][0],P[i][2]);e.target.textContent='اضافه شد'}};
+
+/* پیشنهاد قطعه */
+let proj=Object.keys(K)[0];const q=()=>Math.min(50,Math.max(1,Math.floor(+$('#qty').value)||1));
+function kit(){$('#projects').innerHTML=Object.keys(K).map(k=>`<button aria-pressed="${k===proj}" data-p="${k}">${k}</button>`).join('');
+$('#list').textContent=K[proj].map(i=>P[i][0]).join('، ')+'. جمع: '+fa(K[proj].reduce((s,i)=>s+P[i][2],0)*q())+' تومان'}
+$('#qty').oninput=kit;
+$('#addKit').onclick=()=>{K[proj].forEach(i=>add(P[i][0],P[i][2],q()));$('#cart').showModal()};
+
+/* مقاومت */
+const C=[['سیاه','#111'],['قهوه‌ای','#7a4a21'],['قرمز','#d62f2f'],['نارنجی','#f28c28'],['زرد','#f4d03f'],['سبز','#2e9e4f'],['آبی','#2b62d9'],['بنفش','#8e44ad'],['خاکستری','#8b8f98'],['سفید','#fff']];
+$('#bands').innerHTML=[1,0,2].map((d,n)=>`<label>${['رقم اول','رقم دوم','ضریب'][n]} <select>${C.map((c,i)=>i>(n==2?6:9)||(n==0&&!i)?'':`<option value="${i}" ${i===d?'selected':''}>${c[0]}</option>`).join('')}</select></label>`).join('');
+let ohm='';function res(){const v=[...document.querySelectorAll('select')].map(s=>+s.value);document.querySelectorAll('.band').forEach((b,i)=>b.setAttribute('fill',C[v[i]][1]));
+let r=(v[0]*10+v[1])*10**v[2],u=' اهم';if(r>=1e6){r/=1e6;u=' مگااهم'}else if(r>=1e3){r/=1e3;u=' کیلواهم'}ohm=fa(r)+u;$('#value').textContent=ohm+'، تلرانس ۵٪'}
+$('#bands').onchange=res;$('#addRes').onclick=()=>{add('مقاومت '+ohm+' (۲۰ عدد)',20000);$('#cart').showModal()};
+
+/* داستان اسکرولی */
+P.push(['مقاومت ۲۲۰ اهم (۱۰ عدد)','پایه',15000,'wire'],['جاباتری با باتری','پایه',90000,'cap'],['موتور و چرخ (۲ عدد)','پایه',160000,'wire'],['درایور موتور L298N','برد',130000,'board'],['پمپ آب کوچک','پایه',110000,'cap'],['ماژول رله','برد',65000,'board']);
+Object.assign(K,{'چراغ چشمک‌زن':[0,5,9,10,7,8],'ایستگاه هواشناسی':[1,2,10,7,8],'ربات مانع‌یاب':[0,3,11,12,10,7,8],'آبیاری خودکار':[1,4,13,14,10,7,8]});
+const BAT=['bat',110,300,'باتری: منبع انرژی'],SW=['sw',230,180,'کلید: قطع و وصل برق'],MCU=name=>['mcu',430,300,'میکروکنترلر: مغز مدار',name];
+const S={
+'چراغ چشمک‌زن':{parts:[BAT,SW,MCU('UNO'),['res',600,180,'مقاومت: جریان LED را محدود می‌کند'],['led',790,180,'LED: با عبور جریان نور می‌دهد']],
+t:['قطعه‌های چشمک‌زن روی برد','برق وصل می‌شود','مقاومت از LED محافظت می‌کند','آردوینو برنامه را اجرا می‌کند','LED روشن می‌شود','چشمک، خاموش، چشمک']},
+'ایستگاه هواشناسی':{parts:[BAT,SW,MCU('ESP32'),['dht',640,190,'DHT22: دما و رطوبت را می‌خواند'],['phone',810,320,'گوشی: داده را با Wi-Fi می‌گیرد']],
+t:['قطعه‌های ایستگاه روی برد','ESP32 برق می‌گیرد','حسگر هوا را می‌خواند','داده پردازش می‌شود','عددها با Wi-Fi به گوشی می‌رسند','هوا که عوض شود، عددها هم عوض می‌شوند']},
+'ربات مانع‌یاب':{parts:[BAT,SW,MCU('UNO'),['sonar',620,180,'HC-SR04: فاصله را با فراصوت می‌سنجد'],['drv',620,360,'L298N: موتورها را راه می‌اندازد'],['wheel',820,300,'چرخ چپ',1],['wheel',820,420,'چرخ راست',-1]],
+t:['قطعه‌های ربات روی برد','ربات روشن می‌شود و جلو می‌رود','حسگر موج فراصوت می‌فرستد','مانع نزدیک می‌شود','یک چرخ برعکس می‌شود و ربات می‌چرخد','راه باز، مانع، دوباره دور زدن']},
+'آبیاری خودکار':{parts:[BAT,SW,MCU('ESP32'),['relay',620,370,'رله: پمپ را قطع و وصل می‌کند'],['pump',620,200,'پمپ: آب را به گلدان می‌رساند'],['pot',820,360,'حسگر رطوبت خاک در گلدان']],
+t:['قطعه‌های آبیاری روی برد','سیستم روشن می‌شود','حسگر می‌گوید خاک خشک است','رله فرمان پمپ را می‌دهد','پمپ آب می‌دهد و گیاه جان می‌گیرد','خاک سیر شد؛ پمپ خاموش و روشن می‌شود']}};
+const cv=$('#scene'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,k,ox,oy,p=0,flow=0,spin=[0,0],last=0,mx=0,my=0,cur=-1;
+const cl=v=>Math.max(0,Math.min(1,v));
+function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);k=Math.min(W/900,H*.55/390);ox=W/2-495*k;oy=H*.62-300*k}
+const box=(x,y,w,h,c,r=8)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const line=(a,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();a.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+const glow=(x,y,r,c)=>{const a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c);a.addColorStop(1,'transparent');dot(x,y,r,a)};
+const text=(t,x,y,c,z=18)=>{g.fillStyle=c;g.font=z+'px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';g.fillText(t,x,y)};
+function along(a,d){for(let i=1;i<a.length;i++){const [x,y]=a[i-1],[u,v]=a[i],l=Math.hypot(u-x,v-y);if(d<=l)return[x+(u-x)*d/l,y+(v-y)*d/l];d-=l}}
+const len=a=>a.slice(1).reduce((n,q,i)=>n+Math.hypot(q[0]-a[i][0],q[1]-a[i][1]),0);
+const D={
+bat(x,y){box(x-35,y-55,70,120,'#222b40');box(x-35,y-55,70,40,'#e2974a');box(x-15,y-68,30,14,'#cfd6e4');text('9V',x,y+25,'#fff',26)},
+sw(x,y,v){box(x-40,y-15,80,30,'#222b40');line([[x-27,y],[x+25,y-26+26*v.on]],'#e8edf6',8);dot(x-27,y,8,'#cfd6e4');dot(x+28,y,8,'#cfd6e4')},
+mcu(x,y,v,name){for(let n=0;n<6;n++)box(x-55+n*21,y-52,8,104,'#cfd6e4',2);box(x-65,y-38,130,76,'#151c2e');if(v.b)glow(x,y,85,`rgba(93,255,160,${v.b*.4})`);text(name,x,y+8,v.b?'#5dffa0':'#8b93a8',24)},
+res(x,y,v){if(v.a)glow(x,y,80,`rgba(255,140,60,${v.a*.6})`);box(x-55,y-20,110,40,'#dcbf8f',18);['#d62f2f','#d62f2f','#7a4a21','#caa43c'].forEach((c,n)=>box(x-36+n*22,y-20,10,40,c,0))},
+led(x,y,v){const l=v.live?(Math.sin(v.t/250)>0?1:0):v.c;if(l)glow(x,y-30,60+260*l,`rgba(255,70,90,${.75*l})`);box(x-28,y-55,56,62,l>.1?'#ff4f5e':'#7a2f3a',28);box(x-32,y-6,64,14,'#b33a48')},
+dht(x,y,v){if(v.a)glow(x,y,90,`rgba(93,214,255,${v.a*.6})`);box(x-35,y-45,70,90,'#eef4ff');for(let n=0;n<5;n++)box(x-25,y-34+n*13,50,5,'#7f93b8',2)},
+phone(x,y,v){if(v.c)for(let n=1;n<4;n++){g.strokeStyle=`rgba(143,227,255,${v.c/n})`;g.lineWidth=4;g.beginPath();g.arc(x,y-85,n*16,3.9,5.5);g.stroke()}box(x-48,y-75,96,160,'#222b40',14);box(x-40,y-62,80,132,v.c?'#1b63c9':'#0a1020');if(v.c>.3){const d=v.live?Math.round(3*Math.sin(v.t/900)):0;text((24+d).toLocaleString('fa-IR')+'°',x,y-5,'#fff',38);text('رطوبت '+(55-d*2).toLocaleString('fa-IR')+'٪',x,y+35,'#fff',15)}},
+sonar(x,y,v){box(x-45,y-30,90,60,'#10275a');dot(x-20,y,18,'#cfd6e4');dot(x+20,y,18,'#cfd6e4');if(v.a)for(let n=0;n<3;n++){const r=((v.t/12+n*30)%90);g.strokeStyle=`rgba(143,227,255,${v.a*(1-r/90)})`;g.lineWidth=4;g.beginPath();g.arc(x+40,y,r,-.7,.7);g.stroke()}if(v.a){const o=x+260-v.near*170;box(o,y-40,28,80,v.near>.7?'#ff4f5e':'#8b93a8',4);text(Math.round(100-v.near*85).toLocaleString('fa-IR')+' سانت',x+90,y-48,'#fff')}},
+drv(x,y,v){box(x-50,y-40,100,80,'#9b2f3b');for(let n=0;n<5;n++)box(x-30+n*13,y-30,7,35,'#222b40',1);text('L298N',x,y+30,'#fff',16)},
+wheel(x,y,v,side){const a=spin[side>0?0:1];dot(x,y,48,'#151c2e');dot(x,y,32,'#e2974a');for(let n=0;n<3;n++)line([[x,y],[x+Math.cos(a+n*2.1)*30,y+Math.sin(a+n*2.1)*30]],'#151c2e',7)},
+relay(x,y,v){box(x-50,y-32,100,64,'#1b4f9c');box(x-38,y-22,56,44,'#2b8cff',4);dot(x+34,y,8,v.pump?'#5dffa0':'#555')},
+pump(x,y,v){line([[x,y-30],[x,y-60],[820,y-60],[820,270]],'#8fb8d955',10);box(x-35,y-30,70,60,'#cfd6e4',20);dot(x,y,14,v.pump?'#2b8cff':'#667');if(v.pump)for(let n=0;n<4;n++)dot(820,270+(v.t/6+n*14)%55,5,'#5dd6ff')},
+pot(x,y,v){const c=`rgb(${160-100*v.wet},${130+60*v.wet},60)`;line([[x,y-10],[x,y-55]],c,7);dot(x-20,y-50+8*(1-v.wet),17,c);dot(x+20,y-60+14*(1-v.wet),17,c);box(x-55,y-15,110,30,v.wet>.5?'#4a2f1d':'#9a7048',4);box(x-45,y+15,90,60,'#c4683d',6);if(v.a)text('رطوبت '+Math.round(20+50*v.wet).toLocaleString('fa-IR')+'٪',x,y+105,'#fff')}};
+let parts,wires;
+function setScene(name){proj=name;cur=-1;parts=S[name].parts;
+wires=[[[110,300],[110,180],[340,180],[340,300],[430,300]],...parts.slice(3).map(q=>[[430,300],[520,300],[520,q[2]],[q[1],q[2]]])];
+$('#chips').innerHTML=Object.keys(S).map(n=>`<button aria-pressed="${n===name}" data-p="${n}">${n}</button>`).join('');kit()}
+function frame(t){
+const dt=Math.min(50,t-last);last=t;
+const r=$('#story').getBoundingClientRect();if(r.bottom<0){requestAnimationFrame(frame);return}
+p+=(cl(-r.top/(r.height-H))-p)*(calm?1:.1);
+const s=p*6,i=Math.min(5,Math.floor(s)),live=s>5,T=calm?0:t;
+const v={t:T,live,on:cl((s-1)*2),a:cl(s-2),b:cl(s-3),c:cl(s-4)};
+const cyc=(Math.sin(T/1400)+1)/2;
+v.near=live?cyc:v.b;v.pump=s>3.6&&(live?cyc<.4:true);v.wet=live?1-cyc*.4:v.c;
+if(i!==cur){cur=i;$('#st').textContent=S[proj].t[i];$('#sp').textContent=i?'اسکرول را ادامه بدهید.':'اسکرول کنید تا مدار «'+proj+'» کار کند.'}
+$('#prog').style.height=p*100+'%';
+if(!calm&&v.on>.9){flow+=dt*.2;const turn=s>4&&v.near>.6;spin[0]+=dt*.008;spin[1]+=dt*(turn?-.008:.008)}
+const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#040a1c');bg.addColorStop(1,`rgb(${18+v.c*40},${38+v.c*20},85)`);g.fillStyle=bg;g.fillRect(0,0,W,H);
+for(let n=0;n<60;n++)dot((n*173+mx*(n%3)*12)%W,((n*97-T*.01*(1+n%3))%H+H)%H,1+n%3*.6,'#8fe3ff55');
+g.save();g.translate(ox+mx*10,oy+my*8);g.scale(k,k);
+box(50,110,890,380,'#0b3f5c',24);
+for(let n=0;n<24;n++){dot(75+n*36,128,5,'#e2974a88');dot(75+n*36,472,5,'#e2974a88')}
+wires.forEach(w=>{line(w,'#e2974a',5);if(v.on>.9){const L=len(w);for(let d=flow%60;d<L;d+=60){const q=along(w,d);if(q){glow(...q,11,'#8fe3ff');dot(...q,3,'#fff')}}}});
+parts.forEach(([type,x,y,,extra],n)=>{const a=cl((s+.25-n*.11)*3);if(!a)return;g.save();g.globalAlpha=a;g.translate(0,-(1-a)*220);D[type](x,y,v,extra);g.restore()});
+g.restore();requestAnimationFrame(frame)}
+function point(e){const z=cv.getBoundingClientRect(),x=e.clientX-z.left,y=e.clientY-z.top;mx=x/W-.5;my=y/H-.5;
+const hit=parts.find(q=>Math.hypot((x-ox)/k-q[1],(y-oy)/k-q[2])<60),tip=$('#tip');tip.style.display=hit?'block':'none';
+if(hit){tip.textContent=hit[3];tip.style.left=Math.max(8,Math.min(x+14,W-240))+'px';tip.style.top=y+14+'px'}}
+cv.onpointermove=cv.onpointerdown=point;cv.onpointerleave=()=>$('#tip').style.display='none';
+$('#chips').onclick=$('#projects').onclick=e=>{if(e.target.dataset.p)setScene(e.target.dataset.p)};
+$('#see').onclick=()=>$('#story').scrollIntoView();
+addEventListener('resize',size);size();setScene(proj);requestAnimationFrame(frame);
+shop('همه');kit();res();draw();
+</script>
+</body>
+</html>
